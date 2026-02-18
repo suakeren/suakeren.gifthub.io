@@ -83,9 +83,7 @@
       background: rgba(5,10,20,.25);
       backdrop-filter: blur(var(--blur));
     }
-    [data-theme="light"] header{
-      background: rgba(255,255,255,.55);
-    }
+    [data-theme="light"] header{ background: rgba(255,255,255,.55); }
 
     .brand{ display:flex; gap:12px; align-items:center; min-width:0; }
     .logo{
@@ -135,19 +133,13 @@
     .pill:active{ transform: translateY(0px) scale(.98); }
     .pill:focus-visible{ outline:none; box-shadow: var(--focus); }
 
-    main{
-      position:relative;
-      z-index:1;
-      padding:18px;
-    }
+    main{ position:relative; z-index:1; padding:18px; }
     .grid{
       display:grid;
       grid-template-columns: 1.05fr .95fr;
       gap: var(--grid-gap);
     }
-    @media (max-width: 920px){
-      .grid{ grid-template-columns: 1fr; }
-    }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
 
     .card{
       border:1px solid var(--stroke);
@@ -189,7 +181,6 @@
     }
     [data-theme="light"] .badge{ background: rgba(255,255,255,.75); }
 
-    /* radio list */
     .list{
       display:flex;
       flex-direction:column;
@@ -234,17 +225,12 @@
       opacity:0;
       pointer-events:none;
     }
-    input[type="radio"]:checked + .radio{
-      border-color: rgba(89,184,255,.9);
-    }
+    input[type="radio"]:checked + .radio{ border-color: rgba(89,184,255,.9); }
     input[type="radio"]:checked + .radio::after{
       opacity:1;
       transform: scale(1);
     }
-    .name{
-      font-weight:650;
-      letter-spacing:.2px;
-    }
+    .name{ font-weight:650; letter-spacing:.2px; }
 
     .buttons{
       margin-top:14px;
@@ -282,7 +268,6 @@
     }
     [data-theme="light"] .btn.secondary{ background: rgba(255,255,255,.75); }
 
-    /* results */
     .result-meta{
       display:flex;
       gap:10px;
@@ -378,7 +363,6 @@
     }
     [data-theme="light"] footer{ background: rgba(255,255,255,.55); }
 
-    /* toast */
     .toast{
       position: fixed;
       right: 16px;
@@ -406,12 +390,8 @@
       opacity:0;
       animation: toastIn .18s ease forwards;
     }
-    [data-theme="light"] .toast-item{
-      background: rgba(255,255,255,.88);
-    }
-    @keyframes toastIn{
-      to{ transform: translateY(0); opacity:1; }
-    }
+    [data-theme="light"] .toast-item{ background: rgba(255,255,255,.88); }
+    @keyframes toastIn{ to{ transform: translateY(0); opacity:1; } }
     .toast-dot{
       width:10px; height:10px; border-radius:999px;
       margin-top:4px;
@@ -424,7 +404,6 @@
     .toast-text b{ display:block; font-size:13px; margin-bottom:2px; }
     .toast-text span{ display:block; color:var(--muted); font-size:12px; line-height:1.35; }
 
-    /* reduced motion */
     @media (prefers-reduced-motion: reduce){
       .fill, .option, .pill, .btn{ transition:none !important; }
       .fill::after{ animation:none !important; }
@@ -451,15 +430,12 @@
         </div>
 
         <div class="actions">
-          <button class="pill" id="btnMode" type="button" aria-label="Ganti Mode">
-            Mode
-          </button>
+          <button class="pill" id="btnMode" type="button" aria-label="Ganti Mode">Mode</button>
         </div>
       </header>
 
       <main>
         <div class="grid">
-          <!-- Left: Candidate Selection -->
           <section class="card" aria-labelledby="kandidatTitle">
             <div class="card-head">
               <div>
@@ -469,21 +445,14 @@
               <div class="badge" id="totalBadge" aria-live="polite">Total: 0</div>
             </div>
 
-            <form id="voteForm" class="list" autocomplete="off">
-              <!-- options injected -->
-            </form>
+            <form id="voteForm" class="list" autocomplete="off"></form>
 
             <div class="buttons">
-              <button class="btn" id="btnSubmit" type="button" disabled>
-                Kirim Suara
-              </button>
-              <button class="btn secondary" id="btnReset" type="button">
-                Reset (Demo)
-              </button>
+              <button class="btn" id="btnSubmit" type="button" disabled>Kirim Suara</button>
+              <button class="btn secondary" id="btnRefresh" type="button">Refresh Data</button>
             </div>
           </section>
 
-          <!-- Right: Results -->
           <section class="card" aria-labelledby="hasilTitle">
             <div class="card-head">
               <div>
@@ -496,16 +465,14 @@
               </div>
             </div>
 
-            <div class="bars" id="bars">
-              <!-- bars injected -->
-            </div>
+            <div class="bars" id="bars"></div>
           </section>
         </div>
       </main>
 
       <footer>
         <span>Mobile-safe: tidak akan kepotong, dan bisa scroll jika layar kecil.</span>
-        <span>Demo: tersimpan di perangkat (localStorage).</span>
+        <span>Data tersimpan di Google Sheet (bukan localStorage).</span>
       </footer>
     </div>
   </div>
@@ -516,7 +483,12 @@
     (() => {
       "use strict";
 
-      // === CONFIG ===
+      // =========================
+      // WAJIB: URL Apps Script kamu
+      // =========================
+      const API_URL = "https://script.google.com/macros/s/AKfycbyyKBccgNoEOi1bJELL5hJUY-ew1vsjaMFzUujAiS4oLoyn3KAPnGP4mszntsP9xI8r4Q/exec";
+
+      // Kandidat (harus sama dengan yang ada di Sheet kolom A)
       const CANDIDATES = [
         "Ruben",
         "Sumres",
@@ -527,24 +499,21 @@
         "Hulman",
       ];
 
-      const LS_KEYS = {
-        votes: "poll_votes_v2",
-        theme: "poll_theme_v2",
-      };
+      const LS_KEYS = { theme: "poll_theme_v2" };
 
-      // === STATE ===
+      // ===== STATE =====
       const state = {
         votes: Object.fromEntries(CANDIDATES.map(n => [n, 0])),
         selected: null,
         theme: "dark",
+        busy: false,
       };
 
-      // === DOM ===
+      // ===== DOM =====
       const el = {
-        app: document.getElementById("app"),
         voteForm: document.getElementById("voteForm"),
         btnSubmit: document.getElementById("btnSubmit"),
-        btnReset: document.getElementById("btnReset"),
+        btnRefresh: document.getElementById("btnRefresh"),
         btnMode: document.getElementById("btnMode"),
         totalBadge: document.getElementById("totalBadge"),
         leaderBadge: document.getElementById("leaderBadge"),
@@ -552,17 +521,17 @@
         toast: document.getElementById("toast"),
       };
 
-      // === UTIL ===
+      // ===== UTIL =====
       const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
       const sumVotes = (votesObj) => Object.values(votesObj).reduce((a,b) => a + b, 0);
 
-      function safeParseJSON(raw, fallback){
-        try{
-          const v = JSON.parse(raw);
-          return v ?? fallback;
-        }catch{
-          return fallback;
-        }
+      function escapeHTML(str){
+        return String(str)
+          .replaceAll("&","&amp;")
+          .replaceAll("<","&lt;")
+          .replaceAll(">","&gt;")
+          .replaceAll('"',"&quot;")
+          .replaceAll("'","&#039;");
       }
 
       function toast(title, message, kind="info"){
@@ -576,7 +545,6 @@
         item.append(dot, txt);
         el.toast.appendChild(item);
 
-        // auto-remove
         const ttl = 2600;
         window.setTimeout(() => {
           item.style.transition = "opacity .2s ease, transform .2s ease";
@@ -586,55 +554,68 @@
         }, ttl);
       }
 
-      function escapeHTML(str){
-        return String(str)
-          .replaceAll("&","&amp;")
-          .replaceAll("<","&lt;")
-          .replaceAll(">","&gt;")
-          .replaceAll('"',"&quot;")
-          .replaceAll("'","&#039;");
-      }
-
-      // === STORAGE ===
-      function loadVotes(){
-        const raw = localStorage.getItem(LS_KEYS.votes);
-        const data = safeParseJSON(raw, null);
-        if(!data || typeof data !== "object") return;
-
-        // Only accept known candidates, ignore extra keys
-        for(const name of CANDIDATES){
-          const v = Number(data[name]);
-          if(Number.isFinite(v) && v >= 0){
-            state.votes[name] = Math.floor(v);
-          }
-        }
-      }
-
-      function saveVotes(){
-        localStorage.setItem(LS_KEYS.votes, JSON.stringify(state.votes));
-      }
-
+      // ===== THEME =====
       function loadTheme(){
         const raw = localStorage.getItem(LS_KEYS.theme);
         const t = (raw === "light" || raw === "dark") ? raw : null;
         if(t) state.theme = t;
         else {
-          // default based on system
           const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
           state.theme = prefersLight ? "light" : "dark";
         }
       }
-
-      function saveTheme(){
-        localStorage.setItem(LS_KEYS.theme, state.theme);
-      }
-
+      function saveTheme(){ localStorage.setItem(LS_KEYS.theme, state.theme); }
       function applyTheme(){
         document.documentElement.setAttribute("data-theme", state.theme);
         el.btnMode.textContent = state.theme === "dark" ? "Mode: Gelap" : "Mode: Terang";
       }
 
-      // === RENDER ===
+      // ===== JSONP (agar GitHub Pages bisa akses Apps Script) =====
+      function jsonp(url, timeoutMs = 12000){
+        return new Promise((resolve, reject) => {
+          const cbName = "__cb_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+          const script = document.createElement("script");
+
+          const timer = window.setTimeout(() => {
+            cleanup();
+            reject(new Error("Timeout memanggil server"));
+          }, timeoutMs);
+
+          function cleanup(){
+            window.clearTimeout(timer);
+            try { delete window[cbName]; } catch {}
+            if(script && script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
+
+          const sep = url.includes("?") ? "&" : "?";
+          script.src = url + sep + "callback=" + encodeURIComponent(cbName);
+          script.onerror = () => {
+            cleanup();
+            reject(new Error("Gagal load script (jsonp)"));
+          };
+
+          document.body.appendChild(script);
+        });
+      }
+
+      function apiRead(){
+        const url = API_URL; // default action=read di Apps Script
+        return jsonp(url);
+      }
+
+      function apiVote(option){
+        const url = API_URL
+          + "?action=vote"
+          + "&option=" + encodeURIComponent(option);
+        return jsonp(url);
+      }
+
+      // ===== RENDER =====
       function renderOptions(){
         el.voteForm.innerHTML = "";
 
@@ -654,7 +635,7 @@
 
           input.addEventListener("change", () => {
             state.selected = name;
-            el.btnSubmit.disabled = false;
+            el.btnSubmit.disabled = state.busy ? true : false;
           });
 
           const faux = document.createElement("span");
@@ -679,12 +660,9 @@
         let bestVal = entries[0][1];
 
         for(const [k,v] of entries){
-          if(v > bestVal){
-            best = k; bestVal = v;
-          }
+          if(v > bestVal){ best = k; bestVal = v; }
         }
 
-        // handle tie
         const ties = entries.filter(([,v]) => v === bestVal).map(([k]) => k);
         if(ties.length > 1) return `Imbang: ${ties.slice(0,3).join(", ")}${ties.length>3?"…":""}`;
         return best;
@@ -697,15 +675,14 @@
         el.totalBadge.textContent = `Total: ${total}`;
         el.leaderBadge.textContent = `Leader: ${leaderName()}`;
 
-        // Sort by votes desc, then name
         const sorted = [...CANDIDATES].sort((a,b) => {
-          const da = state.votes[a], db = state.votes[b];
+          const da = state.votes[a] ?? 0, db = state.votes[b] ?? 0;
           if(db !== da) return db - da;
           return a.localeCompare(b);
         });
 
         for(const name of sorted){
-          const count = state.votes[name];
+          const count = Number(state.votes[name] ?? 0);
           const pct = total === 0 ? 0 : Math.round((count / total) * 100);
 
           const row = document.createElement("div");
@@ -739,7 +716,6 @@
           row.append(top, track);
           el.bars.appendChild(row);
 
-          // animate after attach
           requestAnimationFrame(() => {
             fill.style.width = `${clamp(pct, 0, 100)}%`;
           });
@@ -749,31 +725,73 @@
       function renderAll(){
         renderOptions();
         renderBars();
-        el.btnSubmit.disabled = !state.selected;
+        el.btnSubmit.disabled = state.busy || !state.selected;
+        el.btnRefresh.disabled = state.busy;
       }
 
-      // === ACTIONS ===
-      function submitVote(){
+      // ===== SYNC dari server =====
+      function applyVotesFromServer(votesObj){
+        // reset semua ke 0 dulu
+        state.votes = Object.fromEntries(CANDIDATES.map(n => [n, 0]));
+
+        if(votesObj && typeof votesObj === "object"){
+          for(const name of CANDIDATES){
+            const v = Number(votesObj[name] ?? 0);
+            state.votes[name] = Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+          }
+        }
+      }
+
+      async function refreshFromServer(){
+        if(state.busy) return;
+        state.busy = true;
+        renderAll();
+
+        try{
+          const res = await apiRead();
+          if(!res || res.ok === false){
+            throw new Error(res && res.error ? res.error : "Server mengembalikan error");
+          }
+          applyVotesFromServer(res.votes || res); // jaga-jaga jika format beda
+          renderBars();
+          toast("Terhubung", "Data berhasil diambil dari Google Sheet.", "good");
+        }catch(err){
+          toast("Gagal", String(err && err.message ? err.message : err), "bad");
+        }finally{
+          state.busy = false;
+          renderAll();
+        }
+      }
+
+      async function submitVote(){
+        if(state.busy) return;
+
         if(!state.selected){
           toast("Belum memilih", "Pilih satu kandidat dulu.", "bad");
           return;
         }
-        const name = state.selected;
-        state.votes[name] = (state.votes[name] || 0) + 1;
-        saveVotes();
-        renderBars();
-        toast("Sukses", `Suaramu untuk "${name}" sudah tercatat (demo).`, "good");
 
-        // Optional: reset selection after submit
-        // state.selected = null; renderOptions(); el.btnSubmit.disabled = true;
-      }
-
-      function resetDemo(){
-        state.votes = Object.fromEntries(CANDIDATES.map(n => [n, 0]));
-        state.selected = null;
-        saveVotes();
+        state.busy = true;
         renderAll();
-        toast("Reset", "Semua data demo dihapus dari perangkat.", "info");
+
+        const name = state.selected;
+
+        try{
+          const res = await apiVote(name);
+          if(!res || res.ok === false){
+            throw new Error(res && res.error ? res.error : "Server mengembalikan error");
+          }
+
+          // update dari server supaya pasti sama dengan sheet
+          applyVotesFromServer(res.votes || {});
+          renderBars();
+          toast("Sukses", `Suaramu untuk "${name}" sudah tercatat.`, "good");
+        }catch(err){
+          toast("Gagal", String(err && err.message ? err.message : err), "bad");
+        }finally{
+          state.busy = false;
+          renderAll();
+        }
       }
 
       function toggleMode(){
@@ -782,18 +800,17 @@
         saveTheme();
       }
 
-      // === INIT ===
+      // ===== INIT =====
       function init(){
         loadTheme();
         applyTheme();
-        loadVotes();
+
         renderAll();
 
         el.btnSubmit.addEventListener("click", submitVote);
-        el.btnReset.addEventListener("click", resetDemo);
+        el.btnRefresh.addEventListener("click", refreshFromServer);
         el.btnMode.addEventListener("click", toggleMode);
 
-        // Keyboard submit: Enter to send when focused on list
         el.voteForm.addEventListener("keydown", (e) => {
           if(e.key === "Enter"){
             e.preventDefault();
@@ -801,17 +818,8 @@
           }
         });
 
-        // Sync if multiple tabs open
-        window.addEventListener("storage", (e) => {
-          if(e.key === LS_KEYS.votes){
-            loadVotes();
-            renderBars();
-          }
-          if(e.key === LS_KEYS.theme){
-            loadTheme();
-            applyTheme();
-          }
-        });
+        // auto load data saat page dibuka
+        refreshFromServer();
       }
 
       init();
