@@ -1,131 +1,821 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<title>Pemilihan Calon BPD SUA</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Pemilihan Suara</title>
 
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(to right, #74ebd5, #9face6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-}
+  <style>
+    :root{
+      --bg0:#070a13;
+      --bg1:#0b1224;
+      --card:#0c152caa;
+      --stroke:#1c2a4a;
+      --text:#eaf0ff;
+      --muted:#9bb0dd;
+      --primary:#59b8ff;
+      --primary2:#7c5cff;
+      --good:#2dd4bf;
+      --bad:#fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 22px;
+      --radius2: 16px;
+      --blur: 18px;
+      --focus: 0 0 0 3px rgba(89,184,255,.25);
+      --grid-gap: 18px;
+      --max: 1080px;
+    }
+    [data-theme="light"]{
+      --bg0:#eef3ff;
+      --bg1:#dfe9ff;
+      --card:#ffffffcc;
+      --stroke:#cfd8f5;
+      --text:#0b1020;
+      --muted:#4b5c86;
+      --shadow: 0 18px 60px rgba(10,20,40,.18);
+      --focus: 0 0 0 3px rgba(89,184,255,.35);
+    }
 
-.container {
-  background: white;
-  width: 420px;
-  padding: 30px;
-  border-radius: 15px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-  text-align: center;
-}
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 700px at 10% 15%, rgba(89,184,255,.20), transparent 55%),
+        radial-gradient(900px 700px at 90% 25%, rgba(124,92,255,.20), transparent 60%),
+        radial-gradient(1100px 900px at 50% 100%, rgba(45,212,191,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px 16px 48px;
+    }
 
-h2 {
-  margin-bottom: 20px;
-}
+    .wrap{ width:min(var(--max), 100%); }
+    .shell{
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius: calc(var(--radius) + 10px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .shell::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(900px 240px at 20% 0%, rgba(89,184,255,.18), transparent 50%),
+                  radial-gradient(900px 240px at 80% 0%, rgba(124,92,255,.18), transparent 50%);
+      pointer-events:none;
+      filter: blur(0px);
+    }
 
-.calon {
-  text-align: left;
-  margin: 10px 0;
-}
+    header{
+      position:relative;
+      z-index:1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:20px 22px;
+      border-bottom: 1px solid var(--stroke);
+      background: rgba(5,10,20,.25);
+      backdrop-filter: blur(var(--blur));
+    }
+    [data-theme="light"] header{
+      background: rgba(255,255,255,.55);
+    }
 
-button {
-  padding: 12px 25px;
-  background: #4CAF50;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-top: 15px;
-  font-size: 16px;
-}
+    .brand{ display:flex; gap:12px; align-items:center; min-width:0; }
+    .logo{
+      width:40px; height:40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      display:grid; place-items:center;
+      box-shadow: 0 12px 24px rgba(89,184,255,.18);
+      flex:0 0 auto;
+    }
+    .logo svg{ width:22px; height:22px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
+    .title{ display:flex; flex-direction:column; min-width:0; }
+    .title h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.2;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .title p{
+      margin:4px 0 0 0;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
 
-button:hover {
-  background: #45a049;
-}
+    .actions{ display:flex; gap:10px; align-items:center; flex:0 0 auto; }
+    .pill{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding:10px 12px;
+      font-weight:600;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      backdrop-filter: blur(var(--blur));
+      user-select:none;
+    }
+    [data-theme="light"] .pill{ background: rgba(255,255,255,.75); }
+    .pill:hover{ transform: translateY(-1px); }
+    .pill:active{ transform: translateY(0px) scale(.98); }
+    .pill:focus-visible{ outline:none; box-shadow: var(--focus); }
 
-.result {
-  margin-top: 25px;
-  text-align: left;
-  background: #f1f1f1;
-  padding: 15px;
-  border-radius: 10px;
-  display: none; /* HASIL DISEMBUNYIKAN */
-}
-</style>
+    main{
+      position:relative;
+      z-index:1;
+      padding:18px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: var(--grid-gap);
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(var(--blur));
+      box-shadow: 0 12px 36px rgba(0,0,0,.25);
+      padding:16px;
+      overflow:hidden;
+    }
+
+    .card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .card-head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .card-head .sub{
+      margin:4px 0 0 0;
+      font-size:12px;
+      color: var(--muted);
+    }
+
+    .badge{
+      border:1px solid var(--stroke);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:12px;
+      color:var(--muted);
+      background: rgba(255,255,255,.05);
+      white-space:nowrap;
+    }
+    [data-theme="light"] .badge{ background: rgba(255,255,255,.75); }
+
+    /* radio list */
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:6px;
+    }
+    .option{
+      position:relative;
+      border:1px solid var(--stroke);
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.04);
+      padding:12px 12px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    [data-theme="light"] .option{ background: rgba(255,255,255,.75); }
+    .option:hover{ transform: translateY(-1px); }
+    .option:active{ transform: translateY(0px) scale(.995); }
+    .option:focus-within{ box-shadow: var(--focus); }
+
+    .radio{
+      width:18px; height:18px;
+      border-radius: 999px;
+      border:2px solid rgba(155,176,221,.7);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .radio::after{
+      content:"";
+      width:9px; height:9px;
+      border-radius:999px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      opacity:0;
+      transform: scale(.75);
+      transition: opacity .12s ease, transform .12s ease;
+    }
+    input[type="radio"]{
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+    }
+    input[type="radio"]:checked + .radio{
+      border-color: rgba(89,184,255,.9);
+    }
+    input[type="radio"]:checked + .radio::after{
+      opacity:1;
+      transform: scale(1);
+    }
+    .name{
+      font-weight:650;
+      letter-spacing:.2px;
+    }
+
+    .buttons{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .btn{
+      width:100%;
+      border:none;
+      border-radius: 999px;
+      padding:12px 14px;
+      font-weight:800;
+      letter-spacing:.2px;
+      cursor:pointer;
+      color:#071022;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      box-shadow: 0 16px 36px rgba(89,184,255,.18);
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn:focus-visible{ outline:none; box-shadow: var(--focus); }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+      filter:none;
+    }
+    .btn.secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      box-shadow:none;
+    }
+    [data-theme="light"] .btn.secondary{ background: rgba(255,255,255,.75); }
+
+    /* results */
+    .result-meta{
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .leader{
+      border:1px solid rgba(89,184,255,.35);
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(89,184,255,.15), rgba(124,92,255,.15));
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .bars{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top:6px;
+    }
+    .bar{
+      border:1px solid var(--stroke);
+      border-radius: 14px;
+      padding:10px 10px;
+      background: rgba(255,255,255,.04);
+    }
+    [data-theme="light"] .bar{ background: rgba(255,255,255,.75); }
+
+    .bar-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:12px;
+      margin-bottom:8px;
+    }
+    .bar-top .label{
+      font-weight:700;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width:60%;
+    }
+    .bar-top .stat{
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .track{
+      height:10px;
+      border-radius: 999px;
+      background: rgba(155,176,221,.18);
+      overflow:hidden;
+      position:relative;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--primary), var(--primary2));
+      transition: width .55s cubic-bezier(.2,.8,.2,1);
+      position:relative;
+    }
+    .fill::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(90deg, rgba(255,255,255,.0), rgba(255,255,255,.22), rgba(255,255,255,.0));
+      transform: translateX(-50%);
+      animation: shimmer 1.6s linear infinite;
+      opacity:.55;
+    }
+    @keyframes shimmer{
+      0%{ transform: translateX(-70%); }
+      100%{ transform: translateX(170%); }
+    }
+
+    footer{
+      position:relative;
+      z-index:1;
+      padding:14px 18px 18px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      border-top:1px solid var(--stroke);
+      background: rgba(5,10,20,.18);
+      backdrop-filter: blur(var(--blur));
+      flex-wrap:wrap;
+    }
+    [data-theme="light"] footer{ background: rgba(255,255,255,.55); }
+
+    /* toast */
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      width: min(380px, calc(100% - 32px));
+      pointer-events:none;
+    }
+    .toast-item{
+      pointer-events:auto;
+      border:1px solid var(--stroke);
+      background: rgba(10,16,32,.72);
+      backdrop-filter: blur(var(--blur));
+      color: var(--text);
+      border-radius: 16px;
+      padding: 12px 12px;
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      transform: translateY(8px);
+      opacity:0;
+      animation: toastIn .18s ease forwards;
+    }
+    [data-theme="light"] .toast-item{
+      background: rgba(255,255,255,.88);
+    }
+    @keyframes toastIn{
+      to{ transform: translateY(0); opacity:1; }
+    }
+    .toast-dot{
+      width:10px; height:10px; border-radius:999px;
+      margin-top:4px;
+      background: var(--primary);
+      flex:0 0 auto;
+    }
+    .toast-dot.good{ background: var(--good); }
+    .toast-dot.bad{ background: var(--bad); }
+    .toast-text{ min-width:0; }
+    .toast-text b{ display:block; font-size:13px; margin-bottom:2px; }
+    .toast-text span{ display:block; color:var(--muted); font-size:12px; line-height:1.35; }
+
+    /* reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .fill, .option, .pill, .btn{ transition:none !important; }
+      .fill::after{ animation:none !important; }
+      .toast-item{ animation:none !important; opacity:1; transform:none; }
+    }
+  </style>
 </head>
 
 <body>
+  <div class="wrap">
+    <div class="shell" id="app">
+      <header>
+        <div class="brand" aria-label="Header">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 8.5 12 4l7.5 4.5V19a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V8.5Z" stroke="white" stroke-width="1.8" opacity=".95"/>
+              <path d="M8 11h8M8 14h8M8 17h5" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity=".95"/>
+            </svg>
+          </div>
+          <div class="title">
+            <h1>Pemilihan Suara</h1>
+            <p>Pilih 1 kandidat, lalu kirim suara.</p>
+          </div>
+        </div>
 
-<div class="container">
+        <div class="actions">
+          <button class="pill" id="btnMode" type="button" aria-label="Ganti Mode">
+            Mode
+          </button>
+        </div>
+      </header>
 
-<h2>🗳️ Pemilihan Calon BPD SUA</h2>
+      <main>
+        <div class="grid">
+          <!-- Left: Candidate Selection -->
+          <section class="card" aria-labelledby="kandidatTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="kandidatTitle">Kandidat</h2>
+                <div class="sub">Tap satu nama untuk memilih</div>
+              </div>
+              <div class="badge" id="totalBadge" aria-live="polite">Total: 0</div>
+            </div>
 
-<form id="pollForm">
+            <form id="voteForm" class="list" autocomplete="off">
+              <!-- options injected -->
+            </form>
 
-<div class="calon"><input type="radio" name="calon" value="Ruben"> Ruben</div>
-<div class="calon"><input type="radio" name="calon" value="Sumres"> Sumres</div>
-<div class="calon"><input type="radio" name="calon" value="Riando"> Riando</div>
-<div class="calon"><input type="radio" name="calon" value="Swing Voter"> Swing Voter</div>
-<div class="calon"><input type="radio" name="calon" value="Ananta"> Ananta</div>
-<div class="calon"><input type="radio" name="calon" value="Mangapoi"> Mangapoi</div>
-<div class="calon"><input type="radio" name="calon" value="Hulman"> Hulman</div>
+            <div class="buttons">
+              <button class="btn" id="btnSubmit" type="button" disabled>
+                Kirim Suara
+              </button>
+              <button class="btn secondary" id="btnReset" type="button">
+                Reset (Demo)
+              </button>
+            </div>
+          </section>
 
-<button type="button" onclick="vote()">Kirim Suara</button>
+          <!-- Right: Results -->
+          <section class="card" aria-labelledby="hasilTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="hasilTitle">Hasil Sementara</h2>
+                <div class="sub">Progress bar otomatis</div>
+              </div>
 
-</form>
+              <div class="result-meta">
+                <span class="leader" id="leaderBadge" aria-live="polite">Leader: -</span>
+              </div>
+            </div>
 
-<div class="result" id="hasilBox">
-<h3>📊 Hasil Sementara:</h3>
-<p id="hasil"></p>
-</div>
+            <div class="bars" id="bars">
+              <!-- bars injected -->
+            </div>
+          </section>
+        </div>
+      </main>
 
-</div>
+      <footer>
+        <span>Mobile-safe: tidak akan kepotong, dan bisa scroll jika layar kecil.</span>
+        <span>Demo: tersimpan di perangkat (localStorage).</span>
+      </footer>
+    </div>
+  </div>
 
-<script>
+  <div class="toast" id="toast" aria-live="polite" aria-relevant="additions"></div>
 
-let suara = {
-  Ruben: 0,
-  Sumres: 0,
-  Riando: 0,
-  "Swing Voter": 0,
-  Ananta: 0,
-  Mangapoi: 0,
-  Hulman: 0
-};
+  <script>
+    (() => {
+      "use strict";
 
-function vote() {
+      // === CONFIG ===
+      const CANDIDATES = [
+        "Ruben",
+        "Sumres",
+        "Riando",
+        "Swing Voter",
+        "Ananta",
+        "Mangapoi",
+        "Hulman",
+      ];
 
-  let pilihan = document.querySelector('input[name="calon"]:checked');
+      const LS_KEYS = {
+        votes: "poll_votes_v2",
+        theme: "poll_theme_v2",
+      };
 
-  if (!pilihan) {
-    alert("Silakan pilih calon terlebih dahulu!");
-    return;
-  }
+      // === STATE ===
+      const state = {
+        votes: Object.fromEntries(CANDIDATES.map(n => [n, 0])),
+        selected: null,
+        theme: "dark",
+      };
 
-  suara[pilihan.value]++;
+      // === DOM ===
+      const el = {
+        app: document.getElementById("app"),
+        voteForm: document.getElementById("voteForm"),
+        btnSubmit: document.getElementById("btnSubmit"),
+        btnReset: document.getElementById("btnReset"),
+        btnMode: document.getElementById("btnMode"),
+        totalBadge: document.getElementById("totalBadge"),
+        leaderBadge: document.getElementById("leaderBadge"),
+        bars: document.getElementById("bars"),
+        toast: document.getElementById("toast"),
+      };
 
-  tampilkanHasil();
-}
+      // === UTIL ===
+      const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+      const sumVotes = (votesObj) => Object.values(votesObj).reduce((a,b) => a + b, 0);
 
-function tampilkanHasil() {
+      function safeParseJSON(raw, fallback){
+        try{
+          const v = JSON.parse(raw);
+          return v ?? fallback;
+        }catch{
+          return fallback;
+        }
+      }
 
-  let teks = "";
+      function toast(title, message, kind="info"){
+        const item = document.createElement("div");
+        item.className = "toast-item";
+        const dot = document.createElement("div");
+        dot.className = "toast-dot" + (kind === "good" ? " good" : kind === "bad" ? " bad" : "");
+        const txt = document.createElement("div");
+        txt.className = "toast-text";
+        txt.innerHTML = `<b>${escapeHTML(title)}</b><span>${escapeHTML(message)}</span>`;
+        item.append(dot, txt);
+        el.toast.appendChild(item);
 
-  for (let calon in suara) {
-    teks += calon + " : " + suara[calon] + " suara<br>";
-  }
+        // auto-remove
+        const ttl = 2600;
+        window.setTimeout(() => {
+          item.style.transition = "opacity .2s ease, transform .2s ease";
+          item.style.opacity = "0";
+          item.style.transform = "translateY(6px)";
+          window.setTimeout(() => item.remove(), 220);
+        }, ttl);
+      }
 
-  document.getElementById("hasil").innerHTML = teks;
+      function escapeHTML(str){
+        return String(str)
+          .replaceAll("&","&amp;")
+          .replaceAll("<","&lt;")
+          .replaceAll(">","&gt;")
+          .replaceAll('"',"&quot;")
+          .replaceAll("'","&#039;");
+      }
 
-  // TAMPILKAN HASIL SETELAH MEMILIH
-  document.getElementById("hasilBox").style.display = "block";
-}
+      // === STORAGE ===
+      function loadVotes(){
+        const raw = localStorage.getItem(LS_KEYS.votes);
+        const data = safeParseJSON(raw, null);
+        if(!data || typeof data !== "object") return;
 
-</script>
+        // Only accept known candidates, ignore extra keys
+        for(const name of CANDIDATES){
+          const v = Number(data[name]);
+          if(Number.isFinite(v) && v >= 0){
+            state.votes[name] = Math.floor(v);
+          }
+        }
+      }
 
+      function saveVotes(){
+        localStorage.setItem(LS_KEYS.votes, JSON.stringify(state.votes));
+      }
+
+      function loadTheme(){
+        const raw = localStorage.getItem(LS_KEYS.theme);
+        const t = (raw === "light" || raw === "dark") ? raw : null;
+        if(t) state.theme = t;
+        else {
+          // default based on system
+          const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          state.theme = prefersLight ? "light" : "dark";
+        }
+      }
+
+      function saveTheme(){
+        localStorage.setItem(LS_KEYS.theme, state.theme);
+      }
+
+      function applyTheme(){
+        document.documentElement.setAttribute("data-theme", state.theme);
+        el.btnMode.textContent = state.theme === "dark" ? "Mode: Gelap" : "Mode: Terang";
+      }
+
+      // === RENDER ===
+      function renderOptions(){
+        el.voteForm.innerHTML = "";
+
+        for(const name of CANDIDATES){
+          const id = `cand_${name.toLowerCase().replace(/\s+/g,"_")}`;
+
+          const label = document.createElement("label");
+          label.className = "option";
+          label.setAttribute("for", id);
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "candidate";
+          input.id = id;
+          input.value = name;
+          input.checked = (state.selected === name);
+
+          input.addEventListener("change", () => {
+            state.selected = name;
+            el.btnSubmit.disabled = false;
+          });
+
+          const faux = document.createElement("span");
+          faux.className = "radio";
+          faux.setAttribute("aria-hidden", "true");
+
+          const text = document.createElement("div");
+          text.className = "name";
+          text.textContent = name;
+
+          label.append(input, faux, text);
+          el.voteForm.appendChild(label);
+        }
+      }
+
+      function leaderName(){
+        const entries = Object.entries(state.votes);
+        const total = sumVotes(state.votes);
+        if(total === 0) return "-";
+
+        let best = entries[0][0];
+        let bestVal = entries[0][1];
+
+        for(const [k,v] of entries){
+          if(v > bestVal){
+            best = k; bestVal = v;
+          }
+        }
+
+        // handle tie
+        const ties = entries.filter(([,v]) => v === bestVal).map(([k]) => k);
+        if(ties.length > 1) return `Imbang: ${ties.slice(0,3).join(", ")}${ties.length>3?"…":""}`;
+        return best;
+      }
+
+      function renderBars(){
+        el.bars.innerHTML = "";
+
+        const total = sumVotes(state.votes);
+        el.totalBadge.textContent = `Total: ${total}`;
+        el.leaderBadge.textContent = `Leader: ${leaderName()}`;
+
+        // Sort by votes desc, then name
+        const sorted = [...CANDIDATES].sort((a,b) => {
+          const da = state.votes[a], db = state.votes[b];
+          if(db !== da) return db - da;
+          return a.localeCompare(b);
+        });
+
+        for(const name of sorted){
+          const count = state.votes[name];
+          const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+
+          const row = document.createElement("div");
+          row.className = "bar";
+
+          const top = document.createElement("div");
+          top.className = "bar-top";
+
+          const label = document.createElement("div");
+          label.className = "label";
+          label.textContent = name;
+
+          const stat = document.createElement("div");
+          stat.className = "stat";
+          stat.textContent = `${count} suara • ${pct}%`;
+
+          const track = document.createElement("div");
+          track.className = "track";
+          track.setAttribute("role", "progressbar");
+          track.setAttribute("aria-valuemin", "0");
+          track.setAttribute("aria-valuemax", String(total === 0 ? 1 : total));
+          track.setAttribute("aria-valuenow", String(count));
+          track.setAttribute("aria-label", `Progress ${name}`);
+
+          const fill = document.createElement("div");
+          fill.className = "fill";
+          fill.style.width = "0%";
+          track.appendChild(fill);
+
+          top.append(label, stat);
+          row.append(top, track);
+          el.bars.appendChild(row);
+
+          // animate after attach
+          requestAnimationFrame(() => {
+            fill.style.width = `${clamp(pct, 0, 100)}%`;
+          });
+        }
+      }
+
+      function renderAll(){
+        renderOptions();
+        renderBars();
+        el.btnSubmit.disabled = !state.selected;
+      }
+
+      // === ACTIONS ===
+      function submitVote(){
+        if(!state.selected){
+          toast("Belum memilih", "Pilih satu kandidat dulu.", "bad");
+          return;
+        }
+        const name = state.selected;
+        state.votes[name] = (state.votes[name] || 0) + 1;
+        saveVotes();
+        renderBars();
+        toast("Sukses", `Suaramu untuk "${name}" sudah tercatat (demo).`, "good");
+
+        // Optional: reset selection after submit
+        // state.selected = null; renderOptions(); el.btnSubmit.disabled = true;
+      }
+
+      function resetDemo(){
+        state.votes = Object.fromEntries(CANDIDATES.map(n => [n, 0]));
+        state.selected = null;
+        saveVotes();
+        renderAll();
+        toast("Reset", "Semua data demo dihapus dari perangkat.", "info");
+      }
+
+      function toggleMode(){
+        state.theme = (state.theme === "dark") ? "light" : "dark";
+        applyTheme();
+        saveTheme();
+      }
+
+      // === INIT ===
+      function init(){
+        loadTheme();
+        applyTheme();
+        loadVotes();
+        renderAll();
+
+        el.btnSubmit.addEventListener("click", submitVote);
+        el.btnReset.addEventListener("click", resetDemo);
+        el.btnMode.addEventListener("click", toggleMode);
+
+        // Keyboard submit: Enter to send when focused on list
+        el.voteForm.addEventListener("keydown", (e) => {
+          if(e.key === "Enter"){
+            e.preventDefault();
+            submitVote();
+          }
+        });
+
+        // Sync if multiple tabs open
+        window.addEventListener("storage", (e) => {
+          if(e.key === LS_KEYS.votes){
+            loadVotes();
+            renderBars();
+          }
+          if(e.key === LS_KEYS.theme){
+            loadTheme();
+            applyTheme();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
 </body>
 </html>
